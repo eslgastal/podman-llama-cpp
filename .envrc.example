@@ -22,14 +22,15 @@ export GCC_VERSION=12
 # Podman image to use for llama.cpp server
 export LLAMA_CPP_IMAGE=localhost/llama.cpp:server-cuda124-latest
 
-# Router settings; choose a preset from ./presets/ (mounted at /app/presets).
-_LLAMA_CPP_ARGS=(
-    --models-preset /app/presets/llama-models-qwen36.ini
-    # Network settings
+# Router preset path relative to the repository root.
+export LLAMA_CPP_PRESET=./presets/llama-models-qwen36.ini
+
+# Other server arguments, including network settings.
+_LLAMA_CPP_OTHER_ARGS=(
     --host 0.0.0.0   # Exposes the server on the host network (use a firewall!)
     --port 8080
 )
-export LLAMA_CPP_ARGS="${_LLAMA_CPP_ARGS[@]}"
+export LLAMA_CPP_OTHER_ARGS="${_LLAMA_CPP_OTHER_ARGS[*]}"
 
 # # Hugging Face authentication token (optional, gives higher rate limits)
 # export HF_TOKEN=your_hf_token_here

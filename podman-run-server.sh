@@ -12,12 +12,8 @@ if [ -z "$LLAMA_CPP_IMAGE" ]; then
   exit 1
 fi
 
-if ! podman volume inspect llama-cpp-cache &>/dev/null; then
-    echo "Creating podman volume storing llama.cpp model weights: llama-cpp-cache"
-    podman volume create llama-cpp-cache > /dev/null
-fi
-
 EXTRA_PODMAN_ARGS=()
+SERVER_ARGS=()
 
 if [ -n "$HF_TOKEN" ]; then
     echo "Passing HF_TOKEN environment variable to container."
@@ -27,11 +23,27 @@ fi
 if [ "$LLAMA_CPP_RUN_SHELL" == "1" ] || [ "$LLAMA_CPP_RUN_SHELL" == "true" ]; then
     echo "Starting bash shell instead of running llama-server."
     EXTRA_PODMAN_ARGS+=(--interactive --tty --entrypoint /bin/bash)
-    LLAMA_CPP_ARGS=()
+else
+    if [ -n "$LLAMA_CPP_PRESET" ]; then
+        PRESET_FILE="$SCRIPT_DIR/$LLAMA_CPP_PRESET"
+        if ! PRESET_PATH="$(realpath -e --relative-to="$SCRIPT_DIR/presets" -- "$PRESET_FILE" 2>/dev/null)" ||
+           [[ $PRESET_PATH == .. || $PRESET_PATH == ../* || ! -f "$PRESET_FILE" ]]; then
+            echo "Error: LLAMA_CPP_PRESET must name an existing file under ./presets/: $LLAMA_CPP_PRESET" >&2
+            exit 1
+        fi
+        SERVER_ARGS+=(--models-preset "/app/presets/$PRESET_PATH")
+    fi
+
+    # .envrc exports the remaining arguments as a whitespace-separated string.
+    read -r -a OTHER_ARGS <<< "${LLAMA_CPP_OTHER_ARGS:-}"
+    SERVER_ARGS+=("${OTHER_ARGS[@]}")
 fi
 
-# .envrc exports arguments as a whitespace-separated string for this script.
-read -r -a SERVER_ARGS <<< "${LLAMA_CPP_ARGS:-}"
+if ! podman volume inspect llama-cpp-cache &>/dev/null; then
+    echo "Creating podman volume storing llama.cpp model weights: llama-cpp-cache"
+    podman volume create llama-cpp-cache > /dev/null
+fi
+
 echo "Using image: $LLAMA_CPP_IMAGE"
 echo "Arguments:" "${SERVER_ARGS[@]}" "$@"
 

@@ -4,11 +4,11 @@
 
 1) Clone this repo with `git clone --recurse-submodules <url>`
 2) Copy `.envrc.example` to `.envrc` and optionally edit the build variables and router/network options
-3) LLM model selection, sampling, context, and tuning are in `llama-models.ini`. The defaults are tuned for an RTX 4070 GPU and i5-13600K CPU
-3) *Optional:* for `load-mode = mlock` and `prio = 2` in `llama-models.ini` to work, run `sudo ./configure-linux-limits.sh`
-4) Build the image with `source .envrc && ./podman-build-image.sh`
-5) Run the llama.cpp router with `source .envrc && ./podman-run-server.sh` (the example binds to all interfaces, so use a firewall)
-6) Test the model at `http://localhost:8080/`
+3) Choose a model preset from `./presets/` with `LLAMA_CPP_PRESET` in `.envrc`. The defaults are tuned for an RTX 4070 GPU and i5-13600K CPU
+4) *Optional:* for `load-mode = mlock` and `prio = 2` in a preset to work, run `sudo ./configure-linux-limits.sh`
+5) Build the image with `source .envrc && ./podman-build-image.sh`
+6) Run the llama.cpp router with `source .envrc && ./podman-run-server.sh` (the example binds to all interfaces, so use a firewall). To try a different preset without changing `LLAMA_CPP_OTHER_ARGS`, run `LLAMA_CPP_PRESET=./presets/file.ini ./podman-run-server.sh` after loading `.envrc`.
+7) Test the model at `http://localhost:8080/`
 
 ## Running pi coding agent
 
