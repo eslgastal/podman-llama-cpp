@@ -2,8 +2,8 @@
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-if [ ! -f "$SCRIPT_DIR/llama-models.ini" ]; then
-  echo "Error: $SCRIPT_DIR/llama-models.ini is missing." >&2
+if [ ! -d "$SCRIPT_DIR/presets" ]; then
+  echo "Error: $SCRIPT_DIR/presets/ is missing." >&2
   exit 1
 fi
 
@@ -37,7 +37,7 @@ echo "Arguments:" "${SERVER_ARGS[@]}" "$@"
 
 podman run --rm --device nvidia.com/gpu=all \
        -v llama-cpp-cache:/root/.cache \
-       -v "$SCRIPT_DIR/llama-models.ini:/app/llama-models.ini:ro,Z" \
+       -v "$SCRIPT_DIR/presets:/app/presets:ro,Z" \
        --network=host \
        "${EXTRA_PODMAN_ARGS[@]}" \
        "${LLAMA_CPP_IMAGE}" \

@@ -22,9 +22,9 @@ export GCC_VERSION=12
 # Podman image to use for llama.cpp server
 export LLAMA_CPP_IMAGE=localhost/llama.cpp:server-cuda124-latest
 
-# Router settings; model-specific options are in llama-models.ini.
+# Router settings; choose a preset from ./presets/ (mounted at /app/presets).
 _LLAMA_CPP_ARGS=(
-    --models-preset /app/llama-models.ini
+    --models-preset /app/presets/llama-models-qwen36.ini
     # Network settings
     --host 0.0.0.0   # Exposes the server on the host network (use a firewall!)
     --port 8080
