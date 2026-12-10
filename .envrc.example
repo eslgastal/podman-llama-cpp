@@ -23,7 +23,7 @@ export GCC_VERSION=12
 export LLAMA_CPP_IMAGE=localhost/llama.cpp:server-cuda124-latest
 
 # Router preset path relative to the repository root.
-export LLAMA_CPP_PRESET=./presets/llama-models-qwen36.ini
+export LLAMA_CPP_PRESET=./presets/llama-models-qwen40.ini
 
 # Other server arguments, including network settings.
 _LLAMA_CPP_OTHER_ARGS=(
