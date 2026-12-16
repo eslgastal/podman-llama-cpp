@@ -1,6 +1,7 @@
 # NOTE: This is a copy of ./llama.cpp/.devops/cuda.Dockerfile with the following changes:
 # - Add GCC_VERSION build argument
 # - Use BR mirror for ubuntu apt
+# - Install the full image's Python dependencies in a virtual environment
 
 ARG UBUNTU_VERSION=24.04
 # This needs to generally match the container host's environment.
@@ -104,16 +105,18 @@ RUN sed -i "s|http://archive.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g; \
     && apt-get install -y \
     git \
     python3 \
-    python3-pip \
-    python3-wheel \
-    && pip install --break-system-packages --upgrade setuptools \
-    && pip install --break-system-packages -r requirements.txt \
+    python3-venv \
+    && python3 -m venv /opt/venv \
+    && /opt/venv/bin/python -m pip install --upgrade setuptools wheel \
+    && /opt/venv/bin/python -m pip install -r requirements.txt \
     && apt autoremove -y \
     && apt clean -y \
     && rm -rf /tmp/* /var/tmp/* \
     && find /var/cache/apt/archives /var/lib/apt/lists -not -name lock -type f -delete \
     && find /var/cache -type f -delete
 
+
+ENV PATH=/opt/venv/bin:$PATH
 
 ENTRYPOINT ["/app/tools.sh"]
 
