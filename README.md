@@ -18,3 +18,15 @@
 1) Install https://pi.dev coding agent (NOTE: as mentioned above, better to run from a container)
 2) In Pi, run `/login llama.cpp` and enter a reachable router URL (`http://localhost:8080` if bound to all interfaces and Pi runs on the host) and an optional API key. Run `/model` to select the loaded model; `/llama` manages router models.
 3) Done.
+
+## Performance — Qwen4-35B-A3B
+
+NVIDIA RTX 4070 (12 GB) · Intel Core i5-13600K · UD-Q4_K_M · 128K context
+
+| Prefill | Decode |
+|---:|---:|
+| 1,294 tok/s | 72.08 tok/s |
+
+Measured with AIPerf using 2,048 input tokens and 512 output tokens, with prompt caching disabled.
+
+> **Parallel inference:** With four simultaneous requests, each client averages 325 tok/s prefill and 34.23 tok/s decode. Aggregate rates over the shared processing intervals are approximately **1,110 tok/s prefill** and **129 tok/s decode**.
